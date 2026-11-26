@@ -4,11 +4,11 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 
 from django.db import transaction
-from django.db.models import Count, Max, Q
+from django.db.models import Count, Exists, F, Max, OuterRef, Q
 from django.utils import timezone, translation
 
 from .app_settings import error_log_days, max_age_days, system_hours, wormhole_hours
-from .models import NO_SYSTEM, RejectedLine, Signature
+from .models import NO_SYSTEM, RejectedLine, Signature, WormholeVote
 from .parser import Invalid, Line, Skipped
 
 # the probe scanner's group of a wormhole
@@ -203,12 +203,24 @@ def system_rows(system, skip_ids=(), now=None) -> list[Row]:
     ]
 
 
-def recent_wormholes(now=None):
-    """The wormholes checked within the hours from the settings page, in any system, newest first."""
+def recent_wormholes(now=None, user=None):
+    """The wormholes checked within the hours from the settings page, in any system, newest first.
+
+    Each carries ``gone_votes`` (the votes cast since its last check) and,
+    when a ``user`` is given, ``voted`` (whether that user is one of them).
+    """
     now = now or timezone.now()
-    return Signature.objects.filter(
+    current = Q(votes__checked=F("last_checked"))
+    wormholes = Signature.objects.filter(
         site_type=WORMHOLE, last_checked__gte=now - timedelta(hours=wormhole_hours())
-    ).order_by("-last_checked")
+    ).annotate(gone_votes=Count("votes", filter=current))
+    if user is not None:
+        wormholes = wormholes.annotate(
+            voted=Exists(
+                WormholeVote.objects.filter(signature=OuterRef("pk"), user=user, checked=OuterRef("last_checked"))
+            )
+        )
+    return wormholes.order_by("-last_checked")
 
 
 def recent_systems(now=None) -> list[str]:

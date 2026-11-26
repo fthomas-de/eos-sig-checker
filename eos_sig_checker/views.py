@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
 from django.core.cache import cache
 from django.http import JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
@@ -10,7 +11,7 @@ from django.views.decorators.http import require_POST
 from . import __version__, client_text, parser, sync, tasks, tracking
 from .app_settings import error_log_days, max_age_days, system_hours, wormhole_hours
 from .forms import ConfigurationForm, PasteForm
-from .models import RejectedLine, SigCheckerConfiguration, Signature
+from .models import RejectedLine, SigCheckerConfiguration, Signature, WormholeVote
 from .parser import Invalid, Skipped
 
 BASIC_ACCESS = "eos_sig_checker.basic_access"
@@ -136,7 +137,7 @@ def index(request):
         "copy_text": _copy_text(output, texts) if output else "",
         "max_age_days": max_age_days(),
         # read after the merge, so this paste's wormholes are in it
-        "wormholes": sync.recent_wormholes(),
+        "wormholes": sync.recent_wormholes(user=request.user),
         "wormhole_hours": wormhole_hours(),
         "systems": sync.recent_systems(),
         "system_hours": system_hours(),
@@ -150,6 +151,21 @@ def index(request):
         "scope": tracking.SCOPE,
     }
     return _render(request, "eos_sig_checker/index.html", context, NAV_CHECK, status=status)
+
+
+@login_required
+@permission_required(BASIC_ACCESS)
+@require_POST
+def wormhole_vote(request, pk):
+    """Report that a wormhole of the WH card is gone."""
+    # the card's own query: a wormhole that is no longer listed takes no vote
+    wormhole = get_object_or_404(sync.recent_wormholes(), pk=pk)
+    # one vote per user and check; the unique constraint holds against a double click
+    WormholeVote.objects.get_or_create(signature=wormhole, user=request.user, checked=wormhole.last_checked)
+    # back to the same page, still tracking the same character
+    character_id = _tracked_character(request)
+    suffix = "" if character_id is None else f"?character={character_id}"
+    return redirect(reverse("eos_sig_checker:index") + suffix)
 
 
 @login_required

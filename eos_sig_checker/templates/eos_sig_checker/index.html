@@ -62,9 +62,10 @@
                 {# every system, not only the tracked one: where to go next #}
                 <div class="card">
                     <div class="card-header">
-                        <div class="card-title mb-0"><i class="fas fa-hurricane"></i> WH</div>
+                        <div class="card-title mb-0"><i class="fas fa-hurricane"></i> {% blocktranslate with hours=wormhole_hours %}WH ({{ hours }} h){% endblocktranslate %}</div>
                     </div>
-                    <div class="card-body">
+                    {# px-2: with the Gone column the table needs the width the padding would take #}
+                    <div class="card-body px-2">
                             {% if wormholes %}
                                 <table class="table table-sm table-hover small mb-0">
                                     <thead class="sticky-top">
@@ -72,6 +73,7 @@
                                             <th>{% translate "System" %}</th>
                                             <th>{% translate "ID" context "eos-sig-checker" %}</th>
                                             <th>{% translate "Last checked" %}</th>
+                                            <th class="text-end">{% translate "Gone" %}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -80,6 +82,21 @@
                                                 <td>{{ wormhole.solar_system_name }}</td>
                                                 <td class="font-monospace text-nowrap">{{ wormhole.signature_id }}</td>
                                                 <td class="text-nowrap">{{ wormhole.last_checked|date:"H:i" }}</td>
+                                                <td class="text-end text-nowrap">
+                                                    {# a vote cannot be taken back; the form posts to the same page's character #}
+                                                    <form method="post" class="d-inline" action="{% url 'eos_sig_checker:wormhole_vote' wormhole.pk %}{% if tracked_character_id %}?character={{ tracked_character_id }}{% endif %}">
+                                                        {% csrf_token %}
+                                                        {% if wormhole.voted %}
+                                                            <button type="button" class="btn btn-sm btn-secondary py-0" disabled aria-label="{% translate 'Gone' %}" title="{% translate 'You have reported this wormhole as gone' %}">
+                                                                <i class="fas fa-circle-xmark"></i> {{ wormhole.gone_votes }}
+                                                            </button>
+                                                        {% else %}
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0" aria-label="{% translate 'Gone' %}" title="{% translate 'Report that this wormhole has collapsed' %}">
+                                                                <i class="fas fa-circle-xmark"></i> {{ wormhole.gone_votes }}
+                                                            </button>
+                                                        {% endif %}
+                                                    </form>
+                                                </td>
                                             </tr>
                                         {% endfor %}
                                     </tbody>

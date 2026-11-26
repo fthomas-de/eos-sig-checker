@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-26
+
+### Added
+
+- Column **Gone** in the WH card: a button with a counter that reports a
+  wormhole as collapsed, so nobody has to fly in to find out. A report is
+  one `WormholeVote` row (migration 0011) and cannot be taken back - the
+  rows are what keeps the count honest, so nothing is deleted when it is
+  cast, only with the signature by the daily cleanup or Delete all. Each
+  user can report a wormhole once per check (a unique constraint on
+  signature, user and the signature's `last_checked`, so a double click
+  or two tabs cannot count twice). The count only holds the reports made
+  since the last check: somebody scanning the wormhole again proves it
+  was still there, and the same user may then report it again. A
+  wormhole that left the card takes no report.
+- The WH card's title names its span like the Systems card does:
+  `WH (3 h)`, from the setting **Show wormholes (hours)**.
+
 ## [0.0.10] - 2026-11-20
 
 ### Added

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: eos-sig-checker\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 11:44+0000\n"
-"PO-Revision-Date: 2026-11-20 11:44+0000\n"
+"POT-Creation-Date: 2026-11-26 11:15+0000\n"
+"PO-Revision-Date: 2026-11-26 11:15+0000\n"
 "Last-Translator: eos-sig-checker\n"
 "Language-Team: de\n"
 "Language: de\n"
@@ -41,19 +41,19 @@ msgid_plural "At most %(max)d lines per paste."
 msgstr[0] "Höchstens %(max)d Zeile pro Einfügen."
 msgstr[1] "Höchstens %(max)d Zeilen pro Einfügen."
 
-#: models.py:49
+#: models.py:50
 msgid "Can paste signatures and see the shared list"
 msgstr "Kann Signaturen einfügen und die gemeinsame Liste sehen"
 
-#: models.py:50
+#: models.py:51
 msgid "Can change the settings and delete all signatures"
 msgstr "Kann die Einstellungen ändern und alle Signaturen löschen"
 
-#: models.py:60
+#: models.py:61
 msgid "Keep signatures (days)"
 msgstr "Signaturen behalten (Tage)"
 
-#: models.py:62
+#: models.py:63
 msgid ""
 "Days a signature counts after its last check. After that it is ignored and "
 "removed by the daily cleanup."
@@ -61,11 +61,11 @@ msgstr ""
 "Tage, die eine Signatur nach ihrer letzten Prüfung gilt. Danach wird sie "
 "ignoriert und von der täglichen Bereinigung entfernt."
 
-#: models.py:69
+#: models.py:70
 msgid "Longest wait after failed location reads (seconds)"
 msgstr "Längste Wartezeit nach fehlgeschlagenen Positionsabfragen (Sekunden)"
 
-#: models.py:71
+#: models.py:72
 msgid ""
 "A location that cannot be read is asked again after 5 seconds at first, then"
 " later with every further failure, in 5 steps up to this many seconds."
@@ -74,11 +74,11 @@ msgstr ""
 "erneut abgefragt, dann mit jedem weiteren Fehlschlag später, in 5 Stufen bis"
 " zu so vielen Sekunden."
 
-#: models.py:78
+#: models.py:79
 msgid "Lines per paste"
 msgstr "Zeilen pro Paste"
 
-#: models.py:79
+#: models.py:80
 msgid ""
 "The most lines one paste may hold. A full system has a few dozen signatures "
 "and anomalies."
@@ -86,20 +86,20 @@ msgstr ""
 "Die meisten Zeilen, die ein Paste enthalten darf. Ein volles System hat "
 "einige Dutzend Signaturen und Anomalien."
 
-#: models.py:84
+#: models.py:85
 msgid "Show wormholes (hours)"
 msgstr "Wormholes anzeigen (Stunden)"
 
-#: models.py:85
+#: models.py:86
 msgid "Hours a checked wormhole stays in the WH list of the paste page."
 msgstr ""
 "Stunden, die ein geprüftes Wormhole in der WH-Liste der Paste-Seite bleibt."
 
-#: models.py:90
+#: models.py:91
 msgid "Show systems (hours)"
 msgstr "Systeme anzeigen (Stunden)"
 
-#: models.py:91
+#: models.py:92
 msgid ""
 "Hours a system stays in the system list of the paste page after its last "
 "check."
@@ -107,11 +107,11 @@ msgstr ""
 "Stunden, die ein System nach seiner letzten Prüfung in der Systemliste der "
 "Paste-Seite bleibt."
 
-#: models.py:96
+#: models.py:97
 msgid "Keep rejected lines (days)"
 msgstr "Abgelehnte Zeilen behalten (Tage)"
 
-#: models.py:97
+#: models.py:98
 msgid ""
 "Days a rejected line stays on the Errors tab. After that the daily cleanup "
 "removes it."
@@ -119,32 +119,40 @@ msgstr ""
 "Tage, die eine abgelehnte Zeile im Tab Fehler bleibt. Danach entfernt sie "
 "die tägliche Bereinigung."
 
-#: models.py:102
+#: models.py:103
 msgctxt "eos-sig-checker"
 msgid "Configuration"
 msgstr "Konfiguration"
 
-#: models.py:124 templates/eos_sig_checker/index.html:72
-#: templates/eos_sig_checker/index.html:163
+#: models.py:125 templates/eos_sig_checker/index.html:73
+#: templates/eos_sig_checker/index.html:180
 #: templates/eos_sig_checker/signatures.html:15
 #: templates/eos_sig_checker/signatures.html:35
 msgid "System"
 msgstr "System"
 
-#: models.py:139
+#: models.py:140
 msgid "Signature"
 msgstr "Signatur"
 
-#: models.py:140 templates/eos_sig_checker/base.html:15
+#: models.py:141 templates/eos_sig_checker/base.html:15
 #: templates/eos_sig_checker/base.html:37
 msgid "Signatures"
 msgstr "Signaturen"
 
-#: models.py:168
+#: models.py:174
+msgid "Wormhole vote"
+msgstr "Wormhole-Meldung"
+
+#: models.py:175
+msgid "Wormhole votes"
+msgstr "Wormhole-Meldungen"
+
+#: models.py:196
 msgid "Rejected line"
 msgstr "Abgelehnte Zeile"
 
-#: models.py:169
+#: models.py:197
 msgid "Rejected lines"
 msgstr "Abgelehnte Zeilen"
 
@@ -160,14 +168,14 @@ msgstr "nicht in den Client-Texten"
 msgid "not translated"
 msgstr "nicht übersetzt"
 
-#: parser.py:146 templates/eos_sig_checker/index.html:166
+#: parser.py:146 templates/eos_sig_checker/index.html:183
 #: templates/eos_sig_checker/signatures.html:23
 #: templates/eos_sig_checker/signatures.html:38
 msgctxt "eos-sig-checker"
 msgid "Group"
 msgstr "Gruppe"
 
-#: parser.py:153 templates/eos_sig_checker/index.html:167
+#: parser.py:153 templates/eos_sig_checker/index.html:184
 #: templates/eos_sig_checker/signatures.html:27
 #: templates/eos_sig_checker/signatures.html:39
 msgctxt "eos-sig-checker"
@@ -369,84 +377,103 @@ msgstr "unbekannt"
 msgid "None of your characters has a token with the scope %(scope)s."
 msgstr "Keiner deiner Charaktere hat einen Token mit dem Scope %(scope)s."
 
-#: templates/eos_sig_checker/index.html:73
-#: templates/eos_sig_checker/index.html:165
+#: templates/eos_sig_checker/index.html:65
+#, python-format
+msgid "WH (%(hours)s h)"
+msgstr "WH (%(hours)s h)"
+
+#: templates/eos_sig_checker/index.html:74
+#: templates/eos_sig_checker/index.html:182
 #: templates/eos_sig_checker/signatures.html:19
 #: templates/eos_sig_checker/signatures.html:37
 msgctxt "eos-sig-checker"
 msgid "ID"
 msgstr "ID"
 
-#: templates/eos_sig_checker/index.html:74
-#: templates/eos_sig_checker/index.html:169
+#: templates/eos_sig_checker/index.html:75
+#: templates/eos_sig_checker/index.html:186
 #: templates/eos_sig_checker/signatures.html:42
 msgid "Last checked"
 msgstr "Zuletzt geprüft"
 
-#: templates/eos_sig_checker/index.html:89
+#: templates/eos_sig_checker/index.html:76
+#: templates/eos_sig_checker/index.html:90
+#: templates/eos_sig_checker/index.html:94
+msgid "Gone"
+msgstr "Weg"
+
+#: templates/eos_sig_checker/index.html:90
+msgid "You have reported this wormhole as gone"
+msgstr "Du hast dieses Wormhole als weg gemeldet"
+
+#: templates/eos_sig_checker/index.html:94
+msgid "Report that this wormhole has collapsed"
+msgstr "Melden, dass dieses Wormhole eingestürzt ist"
+
+#: templates/eos_sig_checker/index.html:106
 #, python-format
 msgid "No wormhole checked in the last %(hours)s hour."
 msgid_plural "No wormhole checked in the last %(hours)s hours."
 msgstr[0] "Kein Wormhole in der letzten %(hours)s Stunde geprüft."
 msgstr[1] "Kein Wormhole in den letzten %(hours)s Stunden geprüft."
 
-#: templates/eos_sig_checker/index.html:98
+#: templates/eos_sig_checker/index.html:115
 #, python-format
 msgid "Systems (%(hours)s h)"
 msgstr "Systeme (%(hours)s h)"
 
-#: templates/eos_sig_checker/index.html:109
+#: templates/eos_sig_checker/index.html:126
 #, python-format
 msgid "No system checked in the last %(hours)s hour."
 msgid_plural "No system checked in the last %(hours)s hours."
 msgstr[0] "Kein System in der letzten %(hours)s Stunde geprüft."
 msgstr[1] "Kein System in den letzten %(hours)s Stunden geprüft."
 
-#: templates/eos_sig_checker/index.html:123
+#: templates/eos_sig_checker/index.html:140
 msgid "Pasting checks on its own"
 msgstr "Einfügen prüft von selbst"
 
-#: templates/eos_sig_checker/index.html:124
+#: templates/eos_sig_checker/index.html:141
 msgid "Check"
 msgstr "Prüfen"
 
-#: templates/eos_sig_checker/index.html:143
+#: templates/eos_sig_checker/index.html:160
 msgid "Result"
 msgstr "Ergebnis"
 
-#: templates/eos_sig_checker/index.html:150
+#: templates/eos_sig_checker/index.html:167
 msgid "Copied"
 msgstr "Kopiert"
 
-#: templates/eos_sig_checker/index.html:151
+#: templates/eos_sig_checker/index.html:168
 msgid "Copy the completed list in the probe scanner format"
 msgstr "Die vervollständigte Liste im Format des Probe Scanners kopieren"
 
-#: templates/eos_sig_checker/index.html:152
+#: templates/eos_sig_checker/index.html:169
 msgid "Copy"
 msgstr "Kopieren"
 
-#: templates/eos_sig_checker/index.html:168
+#: templates/eos_sig_checker/index.html:185
 #: templates/eos_sig_checker/signatures.html:40
 msgctxt "eos-sig-checker"
 msgid "Signal"
 msgstr "Signal"
 
-#: templates/eos_sig_checker/index.html:194
+#: templates/eos_sig_checker/index.html:211
 msgid "new"
 msgstr "neu"
 
-#: templates/eos_sig_checker/index.html:198
+#: templates/eos_sig_checker/index.html:215
 msgid "not in this paste"
 msgstr "nicht in diesem Paste"
 
-#: templates/eos_sig_checker/index.html:208
+#: templates/eos_sig_checker/index.html:225
 #, python-format
 msgid "Nothing known in %(system)s yet. Paste the probe scanner on the left."
 msgstr ""
 "In %(system)s ist noch nichts bekannt. Füge links den Probe Scanner ein."
 
-#: templates/eos_sig_checker/index.html:212
+#: templates/eos_sig_checker/index.html:229
 msgid ""
 "Paste the probe scanner on the left and press Check: every line comes back "
 "here, with group and name filled in where somebody has scanned it already."
@@ -454,12 +481,12 @@ msgstr ""
 "Probe Scanner links einfügen und Prüfen drücken: Jede Zeile erscheint hier "
 "wieder, mit Gruppe und Name, wo jemand sie schon gescannt hat."
 
-#: templates/eos_sig_checker/index.html:218
+#: templates/eos_sig_checker/index.html:235
 #: templates/eos_sig_checker/partials/resolved-cell.html:5
 msgid "filled in from the shared list"
 msgstr "aus der gemeinsamen Liste ergänzt"
 
-#: templates/eos_sig_checker/index.html:224
+#: templates/eos_sig_checker/index.html:241
 #, python-format
 msgid ""
 "%(counter)s line skipped: no Cosmic Signature (anomalies, ships, structures,"
@@ -607,19 +634,19 @@ msgstr ""
 "Die Position konnte nicht von ESI gelesen werden. Versuche es gleich noch "
 "einmal."
 
-#: views.py:102
+#: views.py:103
 msgid "Too many checks: wait a second and press Check again."
 msgstr "Zu viele Prüfungen: eine Sekunde warten und erneut Prüfen drücken."
 
-#: views.py:161
+#: views.py:177
 msgid "No character given."
 msgstr "Kein Charakter angegeben."
 
-#: views.py:189
+#: views.py:205
 msgid "Settings saved."
 msgstr "Einstellungen gespeichert."
 
-#: views.py:207
+#: views.py:223
 msgid ""
 "Update of the client texts started. It runs in the background and takes a "
 "few minutes."
@@ -627,14 +654,14 @@ msgstr ""
 "Aktualisierung der Client-Texte gestartet. Sie läuft im Hintergrund und "
 "dauert einige Minuten."
 
-#: views.py:218
+#: views.py:234
 #, python-format
 msgid "Deleted %(count)d signature."
 msgid_plural "Deleted %(count)d signatures."
 msgstr[0] "%(count)d Signatur gelöscht."
 msgstr[1] "%(count)d Signaturen gelöscht."
 
-#: views.py:240
+#: views.py:256
 #, python-format
 msgid "Deleted %(count)d rejected line."
 msgid_plural "Deleted %(count)d rejected lines."

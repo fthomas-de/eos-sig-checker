@@ -1,5 +1,6 @@
 from solo.models import SingletonModel
 
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -151,6 +152,33 @@ class Signature(models.Model):
         from .parser import signal_band
 
         return signal_band(self.signal)
+
+
+class WormholeVote(models.Model):
+    """One user's report that a wormhole is gone.
+
+    There is no way to take a vote back: the rows are the record that keeps
+    the count honest. ``checked`` is the signature's last_checked when the
+    vote was cast; a later check of the wormhole proves it was still there
+    and starts the count over without deleting anything, and the unique
+    constraint lets each user vote once per check, whatever the timing.
+    """
+
+    signature = models.ForeignKey(Signature, on_delete=models.CASCADE, related_name="votes")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    checked = models.DateTimeField()
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        default_permissions = ()
+        verbose_name = _("Wormhole vote")
+        verbose_name_plural = _("Wormhole votes")
+        constraints = [
+            models.UniqueConstraint(fields=["signature", "user", "checked"], name="eos_sig_checker_vote_per_check"),
+        ]
+
+    def __str__(self):
+        return f"{self.signature} {self.checked:%Y-%m-%d %H:%M}"
 
 
 class RejectedLine(models.Model):

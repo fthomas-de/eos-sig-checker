@@ -29,7 +29,13 @@ if somebody pasted a full scan of `ACJ-672` before.
 
 Left of the box, the **WH** card lists every wormhole checked within the
 last hours, in any system, and below it **Systems** lists the systems
-scanned within the last hours (both spans are settings).
+scanned within the last hours (both spans are settings; the WH span is in
+the card's title). The last column of the WH card, **Gone**, is a button
+with a counter: it reports that the wormhole has collapsed. Everybody
+with access sees the count; each user can report a wormhole once per
+check, and a report cannot be taken back. A new check of the wormhole
+starts the count over - it was still there - and the old reports stay in
+the database until the wormhole's row is removed by the cleanup.
 
 Every page ends with a line of numbers about the shared list: all
 signatures, new and checked in the last 24 hours, systems, scanners, and

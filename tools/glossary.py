@@ -233,6 +233,21 @@ TRANSLATIONS = {
         "星系在最后一次检查后在粘贴页面星系列表中保留的小时数。",
     ),
     "Systems (%(hours)s h)": ("Systeme (%(hours)s h)", "Системы (%(hours)s ч)", "星系（%(hours)s 小时）"),
+    # the WH card: hours in the title, vote column
+    "WH (%(hours)s h)": ("WH (%(hours)s h)", "WH (%(hours)s ч)", "WH（%(hours)s 小时）"),
+    "Gone": ("Weg", "Пропала", "已消失"),
+    "Report that this wormhole has collapsed": (
+        "Melden, dass dieses Wormhole eingestürzt ist",
+        "Сообщить, что этот Wormhole исчез",
+        "报告此 Wormhole 已坍塌",
+    ),
+    "You have reported this wormhole as gone": (
+        "Du hast dieses Wormhole als weg gemeldet",
+        "Сообщение об исчезновении этого Wormhole уже отправлено",
+        "你已报告此 Wormhole 已消失",
+    ),
+    "Wormhole vote": ("Wormhole-Meldung", "Сообщение о Wormhole", "Wormhole 报告"),
+    "Wormhole votes": ("Wormhole-Meldungen", "Сообщения о Wormhole", "Wormhole 报告"),
     # client texts on the settings page
     "Client texts": ("Client-Texte", "Тексты клиента", "客户端文本"),
     "Update now": ("Jetzt aktualisieren", "Обновить сейчас", "立即更新"),

@@ -5,7 +5,7 @@ from unittest import mock
 from django.utils import timezone
 
 from eos_sig_checker import sync
-from eos_sig_checker.models import DEFAULT_MAX_AGE_DAYS, Signature
+from eos_sig_checker.models import DEFAULT_MAX_AGE_DAYS, Signature, WormholeVote
 from eos_sig_checker.parser import Invalid, parse
 from eos_sig_checker.sync import Row, delete_expired, merge, statistics
 from eos_sig_checker.tasks import delete_expired_signatures
@@ -173,6 +173,29 @@ class TestRecentWormholes(SyncTestCase):
         found = sync.recent_wormholes(now)
 
         self.assertEqual([wormhole.signature_id for wormhole in found], ["NEW-002", "KJH-123"])
+
+    def vote(self, user, wormhole):
+        return WormholeVote.objects.create(signature=wormhole, user=user, checked=wormhole.last_checked)
+
+    def test_should_count_the_votes_since_the_last_check(self):
+        now = timezone.now()
+        self.paste(WORMHOLE, now=now - timedelta(minutes=30))
+        voters = [make_user("carol"), make_user("dave")]
+        for voter in voters:
+            self.vote(voter, Signature.objects.get(signature_id="KJH-123"))
+
+        (wormhole,) = sync.recent_wormholes(now, user=voters[0])
+        self.assertEqual((wormhole.gone_votes, wormhole.voted), (2, True))
+        (wormhole,) = sync.recent_wormholes(now, user=make_user("erin"))
+        self.assertEqual((wormhole.gone_votes, wormhole.voted), (2, False))
+
+        # somebody scans it again: it was still there, the count starts over
+        self.paste(WORMHOLE, now=now - timedelta(minutes=5))
+
+        (wormhole,) = sync.recent_wormholes(now, user=voters[0])
+        self.assertEqual((wormhole.gone_votes, wormhole.voted), (0, False))
+        # nothing is deleted, the old votes stay on record
+        self.assertEqual(WormholeVote.objects.count(), 2)
 
 
 class TestExpiry(SyncTestCase):

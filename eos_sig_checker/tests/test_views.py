@@ -1,8 +1,11 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.cache import cache
 from django.urls import reverse
+from django.utils import timezone
 
-from eos_sig_checker.models import SigCheckerConfiguration, Signature
+from eos_sig_checker.models import SigCheckerConfiguration, Signature, WormholeVote
 from eos_sig_checker.parser import MAX_CHARS, MAX_LINES
 
 from .base import ANOMALY, DATA_SITE, FOREIGN, SCANNED, UNSCANNED, WORMHOLE, SigTestCase, make_user, store_client_texts
@@ -253,3 +256,58 @@ class TestIndex(SigTestCase):
         self.assertEqual(response.context["statistics"]["total"], 1)
         self.assertContains(response, "new in 24 h")
         self.assertNotContains(response, "the cleanup task does not run")
+
+
+class TestWormholeVote(SigTestCase):
+    def setUp(self):
+        super().setUp()
+        self.user = make_user("alice", "eos_sig_checker.basic_access")
+        self.client.force_login(self.user)
+        self.client.post(URL, {"text": WORMHOLE})
+        self.wormhole = Signature.objects.get(signature_id="KJH-123")
+        self.vote_url = reverse("eos_sig_checker:wormhole_vote", args=[self.wormhole.pk])
+
+    def test_should_show_the_hours_in_the_title_and_the_vote_column(self):
+        response = self.client.get(URL)
+
+        self.assertContains(response, "WH (3 h)")
+        self.assertContains(response, self.vote_url)
+
+    def test_should_count_a_vote_and_return_to_the_page(self):
+        response = self.client.post(f"{self.vote_url}?character=42")
+
+        self.assertRedirects(response, f"{URL}?character=42", fetch_redirect_response=False)
+        vote = WormholeVote.objects.get()
+        self.assertEqual((vote.signature, vote.user, vote.checked), (self.wormhole, self.user, self.wormhole.last_checked))
+        wormhole = self.client.get(URL).context["wormholes"][0]
+        self.assertEqual((wormhole.gone_votes, wormhole.voted), (1, True))
+
+    def test_should_take_one_vote_per_user_and_check(self):
+        self.client.post(self.vote_url)
+        self.client.post(self.vote_url)
+
+        self.assertEqual(WormholeVote.objects.count(), 1)
+
+        # checked again: it was still there, so the user may report it once more
+        cache.clear()
+        self.client.post(URL, {"text": WORMHOLE})
+        self.client.post(self.vote_url)
+
+        self.assertEqual(WormholeVote.objects.count(), 2)
+        self.assertEqual(self.client.get(URL).context["wormholes"][0].gone_votes, 1)
+
+    def test_should_refuse_what_is_not_a_post_from_a_permitted_user(self):
+        self.assertEqual(self.client.get(self.vote_url).status_code, 405)
+
+        self.client.force_login(make_user("mallory"))
+        self.client.post(self.vote_url)
+
+        self.assertFalse(WormholeVote.objects.exists())
+
+    def test_should_refuse_a_wormhole_the_card_no_longer_lists(self):
+        Signature.objects.filter(pk=self.wormhole.pk).update(last_checked=timezone.now() - timedelta(hours=4))
+
+        response = self.client.post(self.vote_url)
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(WormholeVote.objects.exists())
