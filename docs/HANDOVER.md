@@ -11,9 +11,10 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.1.1`, 2026-11-26 (removed `docs/AUDIT.md`; 0.1.0 added the
-  WH card's Gone column).
-- Not deployed yet: none - production runs 0.1.1 (the user, 2026-11-26).
+- Version: `0.1.2`, 2026-11-26 (README install line without a tag; handover
+  split into `docs/HANDOVER.md` and `docs/DECISIONS.md`).
+- Not deployed yet: 0.1.2 - README and docs only, no prod steps; production
+  runs 0.1.1 (the user, 2026-11-26).
 - What the app does today: members paste the cosmic signatures from their
   probe scanner, in any client language, and see each one's group and name
   from a shared list that the paste updates (one row per signature ID and
