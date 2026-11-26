@@ -6,10 +6,12 @@ in `CLAUDE.md`, the history in `CHANGELOG.md`.
 
 ## State
 
-- Version: `0.1.0`, 2026-11-26 (see `CHANGELOG.md` under 0.1.0), pushed
-  to `origin/main` with the annotated tags `v0.0.1` to `v0.1.0`
+- Version: `0.1.1`, 2026-11-26 (see `CHANGELOG.md` under 0.1.1 and 0.1.0),
+  pushed to `origin/main` with the annotated tags `v0.0.1` to `v0.1.1`
   ("Release <version>" on the release commit). Migrations 0007 to 0011;
   catalogues de, ru, zh_Hans complete.
+- 0.1.1 only removed `docs/AUDIT.md` (the audit of 0.0.4, still in the git
+  history; its findings are in the CHANGELOG under 0.0.5).
 - What 0.1.0 added:
   - Column **Gone** (4th) in the WH card: a button with a counter that
     reports a wormhole as collapsed. `WormholeVote` (migration 0011):
@@ -76,10 +78,6 @@ in `CLAUDE.md`, the history in `CHANGELOG.md`.
   an unreachable archive, the light theme, a narrow screen with the
   WH and Systems cards (the Gone column was only looked at at 1440 px),
   a WH card with many rows, a long Errors tab.
-- `docs/AUDIT.md` is deleted in the working tree (not by a session, not
-  committed, not part of any release commit); it is still in git. Ask the
-  user whether to commit the deletion or restore it. `CHANGELOG.md` and
-  nothing else points at it.
 - The live instance (from 0.0.9 on): remove `EOS_SIG_CHECKER_MAX_AGE_DAYS`
   from `local.py` if set, install the new tag, migrate (0002 to 0011),
   `collectstatic`, add **both** `CELERYBEAT_SCHEDULE` entries, run
@@ -90,8 +88,8 @@ in `CLAUDE.md`, the history in `CHANGELOG.md`.
 - README's install line still names `@v0.0.1`.
 - `sync.statistics` scans the table on every page view (`shortcut:` in the
   code): cache it past about 100,000 rows.
-- Next sensible step: deploy 0.1.0 to the live instance (steps above,
-  `pip install ...@v0.1.0`), then a real scanned paste from a
+- Next sensible step: deploy 0.1.1 to the live instance (steps above,
+  `pip install ...@v0.1.1`), then a real scanned paste from a
   non-English client and a look at the Errors tab.
 
 ## Decisions (2026-11-26)
@@ -105,8 +103,10 @@ in `CLAUDE.md`, the history in `CHANGELOG.md`.
   wormholes (hours)** in the card title, like `Systems (3 h)`; the row's
   own time stays the `H:i` of the last check.
 - Column and word: **Gone**, English like all texts.
-- Next commit of this repo was set to 0.1.0 by the user (earlier note for
-  the eos apps below 0.1.0).
+- The jump to 0.1.0 (instead of +0.0.1) was the user's wish; patch
+  levels count from there.
+- `docs/AUDIT.md` removed (user's call, 2026-11-26): the deletion was
+  committed as its own release, 0.1.1.
 
 ## Decisions (2026-11-20)
 
