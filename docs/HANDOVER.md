@@ -6,11 +6,26 @@ in `CLAUDE.md`, the history in `CHANGELOG.md`.
 
 ## State
 
-- Version: `0.0.10`, 2026-11-20 (see `CHANGELOG.md` under 0.0.10), pushed
-  to `origin/main` with the annotated tags `v0.0.1` to `v0.0.10`
-  ("Release <version>" on the release commit). Migrations 0007 to 0010;
+- Version: `0.1.0`, 2026-11-26 (see `CHANGELOG.md` under 0.1.0), pushed
+  to `origin/main` with the annotated tags `v0.0.1` to `v0.1.0`
+  ("Release <version>" on the release commit). Migrations 0007 to 0011;
   catalogues de, ru, zh_Hans complete.
-- What 0.0.10 does:
+- What 0.1.0 added:
+  - Column **Gone** (4th) in the WH card: a button with a counter that
+    reports a wormhole as collapsed. `WormholeVote` (migration 0011):
+    signature (cascade), user, `checked` (the signature's `last_checked`
+    at the vote), `created`; unique on signature + user + `checked`. The
+    count holds only votes with `checked == last_checked`, so a new scan
+    of the wormhole starts it over; the old rows stay. No way to take a
+    vote back; rows go with the signature (cleanup, Delete all).
+    `sync.recent_wormholes(now, user=...)` annotates `gone_votes` and
+    `voted`; view `wormhole_vote` (POST, `basic_access`, 404 for a
+    wormhole the card no longer lists) redirects to the index with the
+    tracked `?character=`. The button shows an icon and the count, the
+    text "Gone" is the column head, tooltip and aria-label.
+  - The WH card's title names its span: `WH (3 h)`. Its card body has
+    `px-2`: with four columns the table was 9 px too wide at 1440 px.
+- What 0.0.10 did (still true):
   - Only Cosmic Signatures are read; anomalies are skipped like ships. The
     anomaly switch (`anomalies.js`) and the Kind column are gone. Rows
     stored before expire on their own.
@@ -41,7 +56,7 @@ in `CLAUDE.md`, the history in `CHANGELOG.md`.
     site type and name through `client_text.display` (template filter
     `client_text`), from Alliance Auth's language code (`fr-fr` → `fr`).
     The list stays English.
-- Tests: 170 without the `translations` tag, all pass. Real lines of de,
+- Tests: 176 without the `translations` tag, all pass. Real lines of de,
   fr, es, ru, ko, ja, zh are test lines (`tests.base.FOREIGN`), all
   unscanned.
 - Client texts in `aa_dev`: build 3720952, every language; about 110,000
@@ -59,9 +74,14 @@ in `CLAUDE.md`, the history in `CHANGELOG.md`.
   ran through a real worker - the update ran through the command only.
 - Not seen in the browser: the settings card with "update available" or
   an unreachable archive, the light theme, a narrow screen with the
-  Systems card, the Systems card with entries, a long Errors tab.
+  WH and Systems cards (the Gone column was only looked at at 1440 px),
+  a WH card with many rows, a long Errors tab.
+- `docs/AUDIT.md` is deleted in the working tree (not by a session, not
+  committed, not part of any release commit); it is still in git. Ask the
+  user whether to commit the deletion or restore it. `CHANGELOG.md` and
+  nothing else points at it.
 - The live instance (from 0.0.9 on): remove `EOS_SIG_CHECKER_MAX_AGE_DAYS`
-  from `local.py` if set, install the new tag, migrate (0002 to 0010),
+  from `local.py` if set, install the new tag, migrate (0002 to 0011),
   `collectstatic`, add **both** `CELERYBEAT_SCHEDULE` entries, run
   `eos_sig_checker_update_client_texts` once, restart AA and Celery. The
   worker needs about 700 MB free for a moment per language. Then
@@ -70,9 +90,23 @@ in `CLAUDE.md`, the history in `CHANGELOG.md`.
 - README's install line still names `@v0.0.1`.
 - `sync.statistics` scans the table on every page view (`shortcut:` in the
   code): cache it past about 100,000 rows.
-- Next sensible step: deploy 0.0.10 to the live instance (steps above,
-  `pip install ...@v0.0.10`), then a real scanned paste from a
+- Next sensible step: deploy 0.1.0 to the live instance (steps above,
+  `pip install ...@v0.1.0`), then a real scanned paste from a
   non-English client and a look at the Errors tab.
+
+## Decisions (2026-11-26)
+
+- Gone votes: the count shows only votes since the wormhole's last check
+  (a new scan proves it was still there); the old rows are kept and the
+  same user may vote again after a new check. Votes are deleted only
+  with their signature (no own retention setting, no threshold that
+  hides a wormhole - the count is only shown).
+- "The time kept" of the WH card means the span from the setting **Show
+  wormholes (hours)** in the card title, like `Systems (3 h)`; the row's
+  own time stays the `H:i` of the last check.
+- Column and word: **Gone**, English like all texts.
+- Next commit of this repo was set to 0.1.0 by the user (earlier note for
+  the eos apps below 0.1.0).
 
 ## Decisions (2026-11-20)
 
@@ -107,10 +141,16 @@ this file.
 - Installed editable (`--no-deps`), `'eos_sig_checker',` in
   `INSTALLED_APPS`, cleanup task in `CELERYBEAT_SCHEDULE` (11:15 daily);
   the `update_client_texts` entry is **not** in its `local.py`.
-  Migrations 0001-0010 applied, static collected after the Systems card.
+  Migrations 0001-0011 applied, static collected after the Systems card.
 - The WSL distro restarted once on 2026-11-20 (Redis down for a moment);
-  the dev server runs through the preview config `aa-dev` in
-  `C:\Users\flt\Claude\.claude\launch.json`, `http://127.0.0.1:8000`.
+  the dev server (`runserver` with autoreload) already ran on
+  `http://127.0.0.1:8000` on 2026-11-26, started outside that session:
+  the preview config `aa-dev` in `C:\Users\flt\Claude\.claude\launch.json`
+  then exits with "port already in use". Attach with `preview_start`
+  `{url: "http://127.0.0.1:8000/eos_sig_checker/"}`. The user signs in in
+  the browser pane themselves.
+- Browser test rows added 2026-11-26: wormholes `ZZV-101` (J100001, one
+  Gone vote of `E_o`) and `ZZV-102` (J100002); they expire on their own.
 - Browser test rows of this app, they expire on their own: `ZZT-931`,
   `ZZT-941` to `ZZT-943`, `REB-508`, `LKF-627`, `HTJ-764`, `VGX-244`, the
   older `ZZT-9xx`; two Errors entries (`ZZT-933`, `ZZT-941`).
@@ -173,3 +213,15 @@ this file.
   `eos-sig-checker` context.
 - `tools/translate.py` stops on a glossary entry the code no longer uses:
   delete it from `tools/glossary.py`.
+- Piping a `wsl.exe ... bash -lc '...'` command through `grep -E` with
+  parentheses or double quotes fails: the bridge drops the quotes. Write
+  the command into a script file (Write tool, scratchpad) and run it by
+  its `/mnt/c/...` path.
+- The dev server keeps the template cached: a template edit shows only
+  after a `.py` file was touched (autoreload); check `class` attributes in
+  the DOM, not only the page.
+- In Claude's browser pane the page is narrow (about 490 px): set
+  `resize_window` to 1440 x 900 or the `lg` layout (WH card beside the
+  paste box) never shows; reset it to `desktop` afterwards.
+- A mutation check of a vote test: remove the `filter=current` of the
+  `Count("votes")` in `sync.recent_wormholes`; two tests must fail.
