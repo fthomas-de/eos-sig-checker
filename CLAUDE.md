@@ -3,8 +3,9 @@
 Alliance Auth (5.x) app: members paste the cosmic signatures from their probe
 scanner and the app shows which type each one is. `README.md` says what the
 app does; this file says how to work on it; `docs/HANDOVER.md` says where the
-work currently stands, which decisions the user made and what is open. Read
-both before changing anything.
+work currently stands and what is open. Read both before changing anything.
+`docs/DECISIONS.md` holds the user's lasting decisions: read it only when a
+task touches one (`grep` or one section).
 
 ## Where things are
 
@@ -155,6 +156,71 @@ silently.
 
 Test users get no password, and tests log in with `force_login`. Django
 hashes a password with PBKDF2 at about 0.2 seconds a user.
+
+## Traps
+
+Shell, dev instance and browser:
+
+- Claude's Bash tool (Git Bash) turns `/home/...` arguments of `wsl.exe`
+  into `C:/Program Files/Git/home/...`: run `wsl.exe ... bash -l <script>`
+  from the PowerShell tool, or set `MSYS_NO_PATHCONV=1`.
+- A patch script whose new text contains its own anchor is not idempotent:
+  rerun after a failure, it inserts the block twice. Rerun only the part
+  that failed, or check for duplicates.
+- The Write tool turns `\u00a0` in the content into the real character:
+  `parser.SIGNAL` and `DISTANCE` keep visible escapes, keep them so.
+- Run tests with `EOS_TEST_DB=<own name>` so another session's run does not
+  share `test_aa_dev`.
+- `sri_static` hashes from the collected static files: a new JS/CSS file
+  breaks every view test until `collectstatic` ran.
+- In dev the CSS has no hash in its URL: the browser keeps the old file
+  until a reload with `fetch(..., {cache: "reload"})`.
+- The dev server keeps the template cached: a template edit shows only
+  after a `.py` file was touched (autoreload); check `class` attributes in
+  the DOM, not only the page.
+- In Claude's browser pane a simulated Ctrl+V inserts nothing: set the
+  textarea's value by script and call `form.requestSubmit()`.
+- Claude's browser pane is narrow (about 490 px): set `resize_window` to
+  1440 x 900 or the `lg` layout (WH card beside the paste box) never shows;
+  reset it to `desktop` afterwards.
+
+Django, MySQL and Alliance Auth:
+
+- MySQL's collation matches without case and accents: `client_text.lookup`
+  and `display` compare exactly in Python after the query.
+- `makemigrations` with a foreign key to `EveCharacter` depends on the
+  newest eveonline migration: set it to `0001_initial` (0001, 0007), or
+  the newest Alliance Auth is forced.
+- A changed permission text needs a migration, but Django does not rename
+  the existing `auth_permission` row: only new installations see it.
+- A model validator puts no `min`/`max` on the form widget: set them in the
+  form's `__init__`.
+- AA's `get_extension_logger` prefixes the name: `assertLogs(tasks.logger)`.
+- Saving a `Token` in a test runs AA's ownership signal.
+- `Token.objects.require_scopes` does not exist on the manager, only on the
+  queryset.
+
+Parser and tests:
+
+- `str.strip()` removes `\x1c`-`\x1f` as whitespace: `parser.parse` rejects
+  control characters before splitting.
+- `models.py` imports `parser.MAX_LINES`: the parser must never import from
+  `models` (or anything that does), or the import goes circular.
+- The form field keeps `strip=False`: the trailing tabs of an unscanned
+  line are columns.
+- The settings form has six required fields: a test that posts to the
+  settings page sends `{**VALID, ...}` (`tests/test_settings.py`).
+- A test that wants a failed location read again must delete the cached
+  failure first (`eos_sig_checker:location:<id>`).
+- View tests that post twice need `cache.clear()` in between (rate limit).
+
+Translations:
+
+- Short column words clash with Alliance Auth's catalogues ("Reason" in
+  zh_Hans): `tools/translate.py` names them; give the word the
+  `eos-sig-checker` context.
+- `tools/translate.py` stops on a glossary entry the code no longer uses:
+  delete it from `tools/glossary.py`.
 
 ## Translations
 

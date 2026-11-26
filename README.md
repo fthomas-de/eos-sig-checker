@@ -135,7 +135,7 @@ The texts are © CCP Games / Fenris Creations.
 1. Install the app into the virtual environment of your Alliance Auth:
 
    ```bash
-   pip install git+https://github.com/fthomas-de/eos-sig-checker.git@v0.0.1
+   pip install git+https://github.com/fthomas-de/eos-sig-checker.git
    ```
 
 2. Add `"eos_sig_checker",` to `INSTALLED_APPS` in `local.py`, and the

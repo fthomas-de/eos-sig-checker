@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-26
+
+### Fixed
+
+- The README's install line pinned `@v0.0.1`, so a new installation got the
+  first version and had to update right away. It now installs the newest
+  state of `main`, like the sister apps; *Updating* still names a tag.
+
 ## [0.1.1] - 2026-11-26
 
 ### Removed
