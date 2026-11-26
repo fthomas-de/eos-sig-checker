@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-26
+
+### Removed
+
+- `docs/AUDIT.md`, the audit of version 0.0.4 (1,087 lines). Its findings
+  were worked in at the time and are recorded in this changelog; the file
+  stays in the git history.
+
 ## [0.1.0] - 2026-11-26
 
 ### Added
