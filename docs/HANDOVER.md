@@ -11,9 +11,10 @@ one section), not at session start.
 
 ## State
 
-- Version: `0.1.2`, 2026-11-26 (README install line without a tag; handover
-  split into `docs/HANDOVER.md` and `docs/DECISIONS.md`).
-- Not deployed yet: 0.1.2 - README and docs only, no prod steps; production
+- Version: `0.1.3`, 2026-11-27 (403 Forbidden instead of the login redirect
+  for a logged-in user without the permission, in every view).
+- Not deployed yet: 0.1.2 (README and docs only) and 0.1.3 - no migration, no
+  `collectstatic`; restart the web workers so the new views load. Production
   runs 0.1.1 (the user, 2026-11-26).
 - What the app does today: members paste the cosmic signatures from their
   probe scanner, in any client language, and see each one's group and name
@@ -32,7 +33,7 @@ one section), not at session start.
   `INSTALLED_APPS`, cleanup task in `CELERYBEAT_SCHEDULE` (11:15 daily); the
   `update_client_texts` entry is **not** in its `local.py`. Migrations
   0001-0011 applied. A Celery worker runs (`-P solo`).
-- Tests: 176 without the `translations` tag, all pass.
+- Tests: 181 without the `translations` tag, all pass.
 - Client texts in `aa_dev`: build 3720952, every language; about 110,000
   to 122,000 pairs each, `it` only 3,169. A full fetch takes about 2.5 min
   and peaks at about 700 MB.

@@ -108,6 +108,10 @@ is no binary log and there are no dumps.
 - The age lives in the singleton `SigCheckerConfiguration` (settings page,
   `manage_settings`) and is read at call time (`app_settings.max_age_days()`),
   so the merge, the task and the page follow a change without a restart.
+- Every view is `@login_required` plus a permission with
+  `raise_exception=True` (403, never the login redirect for a logged-in
+  user); the index, which either permission opens, uses `access_required`.
+  A new view gets the same, and a row in `tests.test_views.PAGES`.
 - Every foreign app is optional: guard it with `apps.is_installed(...)` and
   import its models inside that guard. Never add one to the dependencies.
 - Model defaults and choices never come straight from settings; use a
