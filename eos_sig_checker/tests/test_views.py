@@ -24,7 +24,7 @@ class TestIndex(SigTestCase):
 
         response = self.client.post(URL, {"text": SCANNED})
 
-        self.assertNotEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 403)
         self.assertFalse(Signature.objects.exists())
 
     def test_should_show_the_empty_form(self):
@@ -300,8 +300,9 @@ class TestWormholeVote(SigTestCase):
         self.assertEqual(self.client.get(self.vote_url).status_code, 405)
 
         self.client.force_login(make_user("mallory"))
-        self.client.post(self.vote_url)
+        response = self.client.post(self.vote_url)
 
+        self.assertEqual(response.status_code, 403)
         self.assertFalse(WormholeVote.objects.exists())
 
     def test_should_refuse_a_wormhole_the_card_no_longer_lists(self):
@@ -311,3 +312,62 @@ class TestWormholeVote(SigTestCase):
 
         self.assertEqual(response.status_code, 404)
         self.assertFalse(WormholeVote.objects.exists())
+
+
+# (url name, args, method) of every view; the POST views answer 405 to a GET only after the permission check
+PAGES = (
+    ("index", (), "get"),
+    ("location", (), "get"),
+    ("wormhole_vote", (1,), "post"),
+    ("signatures", (), "get"),
+    ("settings", (), "get"),
+    ("delete_all", (), "post"),
+    ("client_texts_update", (), "post"),
+    ("errors", (), "get"),
+    ("delete_errors", (), "post"),
+)
+MANAGER_PAGES = tuple(page for page in PAGES if page[0] not in ("index", "location", "wormhole_vote"))
+
+
+class TestAccess(SigTestCase):
+    """A logged-in user without the permission gets 403, as in the other eos apps."""
+
+    def status(self, page):
+        name, args, method = page
+        return getattr(self.client, method)(reverse(f"eos_sig_checker:{name}", args=args)).status_code
+
+    def test_should_send_visitors_who_are_not_logged_in_to_the_login(self):
+        for page in PAGES:
+            with self.subTest(page[0]):
+                response = getattr(self.client, page[2])(reverse(f"eos_sig_checker:{page[0]}", args=page[1]))
+                self.assertEqual(response.status_code, 302)
+                self.assertIn("login", response.url)
+
+    def test_should_refuse_a_user_without_permission_with_403(self):
+        self.client.force_login(make_user("mallory"))
+
+        for page in PAGES:
+            with self.subTest(page[0]):
+                self.assertEqual(self.status(page), 403)
+
+    def test_should_refuse_basic_access_on_the_manager_pages_with_403(self):
+        self.client.force_login(make_user("bob", "eos_sig_checker.basic_access"))
+
+        for page in MANAGER_PAGES:
+            with self.subTest(page[0]):
+                self.assertEqual(self.status(page), 403)
+
+    def test_should_refuse_manage_settings_alone_on_the_member_pages_with_403(self):
+        self.client.force_login(make_user("carol", "eos_sig_checker.manage_settings"))
+
+        for page in PAGES:
+            if page not in MANAGER_PAGES and page[0] != "index":
+                with self.subTest(page[0]):
+                    self.assertEqual(self.status(page), 403)
+
+    def test_should_send_manage_settings_alone_from_the_index_to_the_settings(self):
+        self.client.force_login(make_user("carol", "eos_sig_checker.manage_settings"))
+
+        response = self.client.get(URL)
+
+        self.assertRedirects(response, reverse("eos_sig_checker:settings"), fetch_redirect_response=False)

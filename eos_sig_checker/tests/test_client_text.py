@@ -313,7 +313,7 @@ class TestSettingsCard(SigTestCase):
         with mock.patch("eos_sig_checker.tasks.update_client_texts.delay") as delay:
             self.assertEqual(self.client.get(UPDATE_NOW).status_code, 405)
             self.client.force_login(make_user("bob", "eos_sig_checker.basic_access"))
-            self.client.post(UPDATE_NOW)
+            self.assertEqual(self.client.post(UPDATE_NOW).status_code, 403)
 
         delay.assert_not_called()
 

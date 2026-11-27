@@ -75,8 +75,8 @@ class TestErrorsPage(SigTestCase):
     def test_should_refuse_a_user_with_basic_access_only(self):
         self.client.force_login(make_user("bob", BASIC_ACCESS))
 
-        self.assertNotEqual(self.client.get(ERRORS).status_code, 200)
-        self.client.post(DELETE_ERRORS)
+        self.assertEqual(self.client.get(ERRORS).status_code, 403)
+        self.assertEqual(self.client.post(DELETE_ERRORS).status_code, 403)
         self.assertTrue(RejectedLine.objects.exists())
 
     def test_should_show_the_tab_to_managers_only(self):

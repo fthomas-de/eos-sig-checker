@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-11-27
+
+### Changed
+
+- A logged-in user without the permission for a page now gets 403 Forbidden
+  instead of being sent to the login page, as in the other eos apps: they are
+  already logged in, so the login page told them nothing and looked like a
+  broken session. Visitors who are not logged in still go to the login. The
+  index asks for either permission through its own decorator
+  (`access_required`), since `user_passes_test` has no 403 mode.
+
 ## [0.1.2] - 2026-11-26
 
 ### Fixed

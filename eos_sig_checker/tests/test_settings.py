@@ -49,7 +49,7 @@ class TestSettingsPage(SigTestCase):
 
         response = self.client.post(SETTINGS, {**VALID, "max_age_days":2})
 
-        self.assertNotEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 403)
         self.assertEqual(SigCheckerConfiguration.get_solo().max_age_days, DEFAULT_MAX_AGE_DAYS)
 
     def test_should_open_with_manage_settings_alone(self):
@@ -210,8 +210,7 @@ class TestDeleteAll(SigTestCase):
 
         response = self.client.post(DELETE_ALL)
 
-        # sent to the login, not back to the settings as after a deletion
-        self.assertNotEqual(response.get("Location"), SETTINGS)
+        self.assertEqual(response.status_code, 403)
         self.assertEqual(Signature.objects.count(), 2)
 
     def test_should_show_the_count_and_the_confirmation(self):

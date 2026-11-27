@@ -114,6 +114,8 @@ section.
   permission for the list.
 - `basic_access` goes to member states only, not to blues or guests. The
   main of the last checker stays visible to everybody with `basic_access`.
+- A logged-in user without the permission gets 403, not the login redirect -
+  in every eos app alike.
 
 ## Accepted as they are
 

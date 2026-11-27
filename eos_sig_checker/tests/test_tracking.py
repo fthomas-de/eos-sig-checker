@@ -384,4 +384,4 @@ class TestTrackingViews(SigTestCase):
 
         response = self.client.get(LOCATION, {"character": self.main.character_id})
 
-        self.assertNotEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 403)

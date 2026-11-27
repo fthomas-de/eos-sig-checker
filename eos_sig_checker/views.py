@@ -1,6 +1,9 @@
+from functools import wraps
+
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, permission_required, user_passes_test
+from django.contrib.auth.decorators import login_required, permission_required
 from django.core.cache import cache
+from django.core.exceptions import PermissionDenied
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -34,6 +37,18 @@ NAV_ERRORS = "errors"
 def has_access(user) -> bool:
     """Either permission opens the app: the menu entry and the index both ask this."""
     return user.has_perm(BASIC_ACCESS) or user.has_perm(MANAGE_SETTINGS)
+
+
+def access_required(view):
+    """403 for a logged-in user with neither permission; user_passes_test would send them to the login."""
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not has_access(request.user):
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+
+    return wrapper
 
 
 def _render(request, template, context, nav, status=200):
@@ -76,7 +91,7 @@ def _tracked_character(request) -> int | None:
 
 
 @login_required
-@user_passes_test(has_access)
+@access_required
 def index(request):
     # the menu entry leads here; whoever may only manage the list lands on
     # the settings instead of a page that refuses them
@@ -154,7 +169,7 @@ def index(request):
 
 
 @login_required
-@permission_required(BASIC_ACCESS)
+@permission_required(BASIC_ACCESS, raise_exception=True)
 @require_POST
 def wormhole_vote(request, pk):
     """Report that a wormhole of the WH card is gone."""
@@ -169,7 +184,7 @@ def wormhole_vote(request, pk):
 
 
 @login_required
-@permission_required(BASIC_ACCESS)
+@permission_required(BASIC_ACCESS, raise_exception=True)
 def tracked_location(request):
     """The tracked character's system, asked by tracking.js every few seconds."""
     character_id = _tracked_character(request)
@@ -183,7 +198,7 @@ def tracked_location(request):
 
 
 @login_required
-@permission_required(MANAGE_SETTINGS)
+@permission_required(MANAGE_SETTINGS, raise_exception=True)
 def signatures(request):
     """Everything in the table, expired rows included: the count matches
     what Delete all would remove."""
@@ -197,7 +212,7 @@ def signatures(request):
 
 
 @login_required
-@permission_required(MANAGE_SETTINGS)
+@permission_required(MANAGE_SETTINGS, raise_exception=True)
 def settings(request):
     form = ConfigurationForm(request.POST or None, instance=SigCheckerConfiguration.get_solo())
     if request.method == "POST" and form.is_valid():
@@ -215,7 +230,7 @@ def settings(request):
 
 
 @login_required
-@permission_required(MANAGE_SETTINGS)
+@permission_required(MANAGE_SETTINGS, raise_exception=True)
 @require_POST
 def client_texts_update(request):
     # in the background: fetching every language takes minutes
@@ -225,7 +240,7 @@ def client_texts_update(request):
 
 
 @login_required
-@permission_required(MANAGE_SETTINGS)
+@permission_required(MANAGE_SETTINGS, raise_exception=True)
 @require_POST
 def delete_all(request):
     deleted, _rows = Signature.objects.all().delete()
@@ -237,7 +252,7 @@ def delete_all(request):
 
 
 @login_required
-@permission_required(MANAGE_SETTINGS)
+@permission_required(MANAGE_SETTINGS, raise_exception=True)
 def errors(request):
     context = {
         "rejected": RejectedLine.objects.select_related("character").order_by("-created"),
@@ -247,7 +262,7 @@ def errors(request):
 
 
 @login_required
-@permission_required(MANAGE_SETTINGS)
+@permission_required(MANAGE_SETTINGS, raise_exception=True)
 @require_POST
 def delete_errors(request):
     deleted, _rows = RejectedLine.objects.all().delete()

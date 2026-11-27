@@ -37,7 +37,7 @@ class TestSignatures(SigTestCase):
 
         response = self.client.get(SIGNATURES)
 
-        self.assertNotEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 403)
 
     def test_should_list_every_row_last_checked_first(self):
         response = self.client.get(SIGNATURES)
